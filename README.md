@@ -23,7 +23,7 @@ npm run dev               # http://localhost:3000
 
 ## Deploying on Vercel
 
-Import the GitHub repo in Vercel and add `DATABASE_URL`, `DIRECT_URL` and `AUTH_SECRET` as environment variables. Run `npx prisma db push` once against the database before the first deploy.
+Import the GitHub repo in Vercel and add `DATABASE_URL`, `DIRECT_URL` and `AUTH_SECRET` as environment variables. Create the tables once before the first deploy, either by pasting `prisma/setup.sql` into the Supabase SQL Editor or by running `npx prisma db push`. If you change the schema later, regenerate `setup.sql` with `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`.
 
 ## Known limits of this first version
 
