@@ -10,21 +10,20 @@ A multi-business web app (each gym or trainer signs up and gets private data) fo
 
 Branding lives in `lib/brand.ts`.
 
-## Run locally
+## Setup
+
+The app uses Postgres (Supabase). Copy `.env.example` to `.env` and fill in your Supabase connection strings and an `AUTH_SECRET`, then:
 
 ```bash
 npm install
-cp .env.example .env      # set AUTH_SECRET to a long random string
-npm run db:push           # creates the local SQLite database
+npx prisma db push        # creates the tables in Supabase
 npm run db:seed           # optional demo gym: owner@demo.gym / demo1234
 npm run dev               # http://localhost:3000
 ```
 
-## Going to production (Vercel + Supabase)
+## Deploying on Vercel
 
-1. In `prisma/schema.prisma` change `provider = "sqlite"` to `provider = "postgresql"`.
-2. Set `DATABASE_URL` (Supabase connection string) and `AUTH_SECRET` in Vercel.
-3. Run `npx prisma db push` against the production database, then deploy.
+Import the GitHub repo in Vercel and add `DATABASE_URL`, `DIRECT_URL` and `AUTH_SECRET` as environment variables. Run `npx prisma db push` once against the database before the first deploy.
 
 ## Known limits of this first version
 

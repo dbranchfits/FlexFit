@@ -13,7 +13,7 @@ export default async function Clients({ searchParams }: { searchParams: Promise<
     where: {
       orgId: u.orgId,
       ...(status && { status }),
-      ...(q && { OR: [{ firstName: { contains: q } }, { lastName: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] }),
+      ...(q && { OR: [{ firstName: { contains: q, mode: "insensitive" as const } }, { lastName: { contains: q, mode: "insensitive" as const } }, { email: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q, mode: "insensitive" as const } }] }),
     },
     include: {
       trainer: true,

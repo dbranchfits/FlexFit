@@ -1,14 +1,15 @@
 // FlexFit CRM data model. Every business record belongs to an Organization (one gym or trainer business),
 // so each customer's data stays separate. Money is stored in cents.
-// Local dev uses SQLite; switch provider to "postgresql" for Supabase/Vercel.
+// Postgres (Supabase). DATABASE_URL = pooled connection, DIRECT_URL = direct connection used for schema changes.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Organization {
