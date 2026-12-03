@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlexFit — CRM for gyms and personal trainers
 
-## Getting Started
+A multi-business web app (each gym or trainer signs up and gets private data) for:
 
-First, run the development server:
+- **Clients**: profiles, leads, goals, notes, assigned trainer, check-ins, purchase and payment history
+- **Sales**: monthly/annual memberships, session packs, packages and drop-ins; renewals due; session credits tracked automatically
+- **Schedule**: book trainer sessions; mark done / no-show / cancelled (credits are used from the client's pack)
+- **Staff & hours**: owners, managers, trainers, front desk; hourly, per-session, salary and commission pay; hour logging
+- **Revenue & payroll**: revenue by month and product type, recurring revenue, payroll for any pay period
+
+Branding lives in `lib/brand.ts`.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env      # set AUTH_SECRET to a long random string
+npm run db:push           # creates the local SQLite database
+npm run db:seed           # optional demo gym: owner@demo.gym / demo1234
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Going to production (Vercel + Supabase)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. In `prisma/schema.prisma` change `provider = "sqlite"` to `provider = "postgresql"`.
+2. Set `DATABASE_URL` (Supabase connection string) and `AUTH_SECRET` in Vercel.
+3. Run `npx prisma db push` against the production database, then deploy.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Known limits of this first version
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Payments are recorded manually. Card processing and automatic membership billing (Stripe) are not connected.
+- Subscription billing for FlexFit's own customers (the pricing plans on the landing page) is not built; plan prices are placeholders.
+- No password reset email, client-facing booking portal, or SMS/email reminders yet.

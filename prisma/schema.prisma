@@ -1,0 +1,176 @@
+// FlexFit CRM data model. Every business record belongs to an Organization (one gym or trainer business),
+// so each customer's data stays separate. Money is stored in cents.
+// Local dev uses SQLite; switch provider to "postgresql" for Supabase/Vercel.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String   @default("GYM") // GYM | TRAINER
+  currency  String   @default("USD")
+  createdAt DateTime @default(now())
+
+  users       User[]
+  clients     Client[]
+  products    Product[]
+  sales       Sale[]
+  payments    Payment[]
+  sessions    TrainingSession[]
+  checkIns    CheckIn[]
+  timeEntries TimeEntry[]
+}
+
+model User {
+  id            String   @id @default(cuid())
+  orgId         String
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name          String
+  email         String   @unique
+  phone         String?
+  passwordHash  String
+  role          String   @default("TRAINER") // OWNER | MANAGER | TRAINER | FRONT_DESK
+  payType       String   @default("HOURLY")  // HOURLY | PER_SESSION | SALARY | NONE
+  payRateCents  Int      @default(0)         // per hour, per session, or per year (salary)
+  commissionPct Float    @default(0)         // % of sales they make
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  clients     Client[]          @relation("AssignedTrainer")
+  sessions    TrainingSession[]
+  salesMade   Sale[]
+  timeEntries TimeEntry[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  firstName String
+  lastName  String
+  email     String?
+  phone     String?
+  status    String   @default("ACTIVE") // LEAD | ACTIVE | INACTIVE
+  source    String?
+  goals     String?
+  notes     String?
+  trainerId String?
+  trainer   User?    @relation("AssignedTrainer", fields: [trainerId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  sales    Sale[]
+  sessions TrainingSession[]
+  checkIns CheckIn[]
+  payments Payment[]
+
+  @@index([orgId])
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  orgId        String
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name         String
+  type         String   // MEMBERSHIP | SESSION_PACK | PACKAGE | DROP_IN
+  priceCents   Int
+  billing      String   @default("ONE_TIME") // ONE_TIME | MONTHLY | ANNUAL
+  sessionCount Int?     // for session packs / packages
+  durationDays Int?     // how long access or sessions stay valid
+  description  String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  sales Sale[]
+
+  @@index([orgId])
+}
+
+model Sale {
+  id            String   @id @default(cuid())
+  orgId         String
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  clientId      String
+  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id])
+  soldById      String?
+  soldBy        User?    @relation(fields: [soldById], references: [id], onDelete: SetNull)
+  priceCents    Int
+  billing       String   @default("ONE_TIME")
+  status        String   @default("ACTIVE") // ACTIVE | EXPIRED | CANCELLED
+  startsAt      DateTime @default(now())
+  expiresAt     DateTime?
+  nextBillingAt DateTime?
+  sessionsTotal Int?
+  sessionsUsed  Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  payments Payment[]
+  sessions TrainingSession[]
+
+  @@index([orgId])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  saleId      String?
+  sale        Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  amountCents Int
+  method      String   @default("CARD") // CARD | CASH | BANK | OTHER
+  paidAt      DateTime @default(now())
+
+  @@index([orgId, paidAt])
+}
+
+model TrainingSession {
+  id          String   @id @default(cuid())
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  trainerId   String?
+  trainer     User?    @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  saleId      String?
+  sale        Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  startsAt    DateTime
+  durationMin Int      @default(60)
+  status      String   @default("SCHEDULED") // SCHEDULED | COMPLETED | NO_SHOW | CANCELLED
+  notes       String?
+
+  @@index([orgId, startsAt])
+}
+
+model CheckIn {
+  id       String   @id @default(cuid())
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  clientId String
+  client   Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  at       DateTime @default(now())
+
+  @@index([orgId, at])
+}
+
+model TimeEntry {
+  id     String   @id @default(cuid())
+  orgId  String
+  org    Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date   DateTime
+  hours  Float
+  note   String?
+
+  @@index([orgId, date])
+}
