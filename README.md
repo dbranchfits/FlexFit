@@ -12,18 +12,21 @@ Branding lives in `lib/brand.ts`.
 
 ## Setup
 
-The app uses Postgres (Supabase). Copy `.env.example` to `.env` and fill in your Supabase connection strings and an `AUTH_SECRET`, then:
+The only setting the app needs is `DATABASE_URL` (a Postgres connection string). Database tables are created automatically when the app starts. `AUTH_SECRET` is optional; if it's missing, a login-signing key is derived from `DATABASE_URL`.
 
 ```bash
 npm install
-npx prisma db push        # creates the tables in Supabase
+cp .env.example .env      # set DATABASE_URL
+npm run build && npm start
 npm run db:seed           # optional demo gym: owner@demo.gym / demo1234
-npm run dev               # http://localhost:3000
 ```
 
-## Deploying on Vercel
+## Hosting on Railway (app + database in one place)
 
-Import the GitHub repo in Vercel and add `DATABASE_URL`, `DIRECT_URL` and `AUTH_SECRET` as environment variables. Create the tables once before the first deploy, either by pasting `prisma/setup.sql` into the Supabase SQL Editor or by running `npx prisma db push`. If you change the schema later, regenerate `setup.sql` with `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`.
+1. New Project > Deploy from GitHub repo > FlexFit.
+2. In the same project: Create > Database > PostgreSQL.
+3. In the FlexFit service: Variables > add `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`.
+4. In the FlexFit service: Settings > Networking > Generate Domain.
 
 ## Known limits of this first version
 
